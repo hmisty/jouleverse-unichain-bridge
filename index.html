@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jouleverse ↔ Unichain 一键跨链桥</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-bridge"></i>
+                <h1>Jouleverse ↔ Unichain 跨链桥</h1>
+            </div>
+            <div class="network-status">
+                <span class="status-dot" id="jv-status"></span>
+                <span>Jouleverse</span>
+                <span class="status-dot" id="uni-status"></span>
+                <span>Unichain</span>
+            </div>
+        </header>
+
+        <!-- 主内容 -->
+        <main class="main-content">
+            <!-- 钱包连接区域 -->
+            <div class="card">
+                <h2><i class="fas fa-wallet"></i> 钱包连接</h2>
+                <div class="wallet-section">
+                    <button id="connect-wallet" class="btn btn-primary">
+                        <i class="fas fa-plug"></i> 连接钱包
+                    </button>
+                    <div id="wallet-info" class="hidden">
+                        <p>已连接: <span id="wallet-address"></span></p>
+                        <p>网络: <span id="wallet-network"></span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 跨链操作区域 -->
+            <div class="card">
+                <h2><i class="fas fa-exchange-alt"></i> 跨链转账</h2>
+                
+                <!-- 步骤指示器 -->
+                <div class="steps">
+                    <div class="step active" data-step="1">
+                        <span class="step-number">1</span>
+                        <span class="step-text">锁定代币</span>
+                    </div>
+                    <div class="step" data-step="2">
+                        <span class="step-number">2</span>
+                        <span class="step-text">生成证明</span>
+                    </div>
+                    <div class="step" data-step="3">
+                        <span class="step-number">3</span>
+                        <span class="step-text">跨链铸造</span>
+                    </div>
+                </div>
+
+                <!-- 交易输入 -->
+                <div class="input-section">
+                    <div class="form-group">
+                        <label for="tx-hash">
+                            <i class="fas fa-hashtag"></i> Jouleverse交易哈希
+                        </label>
+                        <input 
+                            type="text" 
+                            id="tx-hash" 
+                            placeholder="0x..."
+                            pattern="^0x[a-fA-F0-9]{64}$"
+                        >
+                        <small class="help-text">请输入Jouleverse上锁定代币的交易哈希</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recipient">
+                            <i class="fas fa-user"></i> Unichain接收地址
+                        </label>
+                        <input 
+                            type="text" 
+                            id="recipient" 
+                            placeholder="0x..."
+                            pattern="^0x[a-fA-F0-9]{40}$"
+                        >
+                        <small class="help-text">接收代币的Unichain地址（可选，默认为您的钱包地址）</small>
+                    </div>
+                </div>
+
+                <!-- 操作按钮 -->
+                <div class="action-buttons">
+                    <button id="auto-crosschain" class="btn btn-success" disabled>
+                        <i class="fas fa-bolt"></i> 一键跨链
+                    </button>
+                    <button id="manual-step" class="btn btn-outline" disabled>
+                        <i class="fas fa-cogs"></i> 手动步骤
+                    </button>
+                    <button id="clear-form" class="btn btn-secondary">
+                        <i class="fas fa-eraser"></i> 清空
+                    </button>
+                </div>
+
+                <!-- 进度显示 -->
+                <div id="progress-section" class="hidden">
+                    <div class="progress-header">
+                        <h3><i class="fas fa-sync-alt"></i> 跨链进度</h3>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                    <div id="progress-steps" class="progress-steps"></div>
+                </div>
+            </div>
+
+            <!-- 状态和历史记录 -->
+            <div class="card">
+                <h2><i class="fas fa-history"></i> 状态与历史</h2>
+                <div class="status-logs">
+                    <div id="status-messages" class="log-container">
+                        <div class="log-entry info">
+                            <i class="fas fa-info-circle"></i>
+                            <span>等待开始跨链...</span>
+                            <span class="log-time">刚刚</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="history-actions">
+                    <button id="clear-logs" class="btn btn-small">
+                        <i class="fas fa-trash"></i> 清空日志
+                    </button>
+                    <button id="export-logs" class="btn btn-small">
+                        <i class="fas fa-download"></i> 导出日志
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <div class="footer-info">
+                <p>
+                    <i class="fas fa-gas-pump"></i>
+                    Unichain Gas: <span id="gas-price">加载中...</span> Gwei
+                </p>
+                <p>
+                    <i class="fas fa-database"></i>
+                    区块头已同步: <span id="header-count">0</span> 个
+                </p>
+                <p>
+                    <i class="fas fa-code-branch"></i>
+                    版本: 1.0.0 | 
+                    <a href="#" id="view-source">
+                        <i class="fab fa-github"></i> 查看源码
+                    </a>
+                </p>
+            </div>
+            <div class="disclaimer">
+                <p><i class="fas fa-exclamation-triangle"></i> 注意: 跨链操作不可逆，请确认交易信息正确</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title"></h3>
+                <button id="modal-close" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer" id="modal-footer"></div>
+        </div>
+    </div>
+
+    <!-- 加载遮罩 -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p id="loading-text">加载中...</p>
+        </div>
+    </div>
+
+    <!-- 脚本引入 -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.0/dist/ethers.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pako@2.0.4/dist/pako.min.js"></script>
+    <script src="libs/rlp.min.js"></script>
+    
+    <!-- 主应用脚本 -->
+    <script src="light-client.js"></script>
+    <script src="app.js"></script>
+    
+    <!-- 初始化 -->
+    <script>
+        // 防止重复加载
+        if (!window.crossChainApp) {
+            window.addEventListener('load', () => {
+                window.crossChainApp = new CrossChainApp();
+            });
+        }
+    </script>
+</body>
+</html>
